@@ -10,8 +10,8 @@ export default function Hero() {
   const typedText = useTypingAnimation(roles, 100, 50, 2000);
 
   return (
-    <section id="home" className="relative min-h-screen scroll-mt-24 px-4 pb-20 pt-20 sm:px-6 sm:pt-20 md:pt-16">
-      <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+    <section id="home" className="relative flex min-h-[min(100svh,56rem)] items-center scroll-mt-24 px-4 pb-20 pt-20 sm:px-6 sm:pt-20 md:pt-16">
+      <div className="mx-auto grid w-full max-w-7xl items-center gap-12 md:grid-cols-2">
         {}
         <div>
           <h1 className="text-4xl sm:text-5xl md:text-4xl lg:text-5xl font-extrabold leading-tight mb-6">
@@ -78,7 +78,7 @@ export default function Hero() {
               {}
               <div className="relative flex h-full min-h-[280px] w-full items-center justify-center overflow-hidden bg-bg sm:min-h-[340px] md:min-h-[420px] lg:min-h-[500px]">
                 <Image
-                  src="/foto-orang-ganteng.png"
+                  src="/hero-section-alif.png"
                   alt="Alif Mas Sastro Nugroho"
                   width={1200}
                   height={1200}
@@ -99,7 +99,7 @@ export default function Hero() {
       </div>
 
       {}
-      <div className="absolute inset-x-0 bottom-6 flex justify-center animate-bounce sm:bottom-8">
+      <div className="absolute inset-x-0 bottom-6 flex justify-center animate-bounce motion-reduce:animate-none sm:bottom-8">
         <a href="#about" className="flex h-11 w-11 items-center justify-center rounded-full border border-primary/25 text-primary shadow-sm">
           <ArrowDown size={20} strokeWidth={1.75} aria-hidden="true" />
         </a>

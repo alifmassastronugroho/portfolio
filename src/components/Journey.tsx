@@ -65,14 +65,14 @@ const chapters = [
 ];
 
 export default function Journey() {
-  const { activeIndex, sectionRef } = useJourneyCarousel(chapters.length);
+  const { activeIndex, isListMode, sectionRef } = useJourneyCarousel(chapters.length);
 
   return (
     <section
       ref={sectionRef}
-      className="px-4 sm:px-6 bg-white min-h-[350vh] sm:min-h-[450vh] md:min-h-[500vh]"
+      className={`bg-white px-4 sm:px-6 ${isListMode ? "" : "min-h-[350vh] sm:min-h-[450vh] md:min-h-[500vh]"}`}
     >
-      <div className="max-w-6xl mx-auto sticky top-[-4rem] py-16 sm:py-20 md:top-[-5rem] md:py-8">
+      <div className={`mx-auto max-w-6xl py-16 sm:py-20 ${isListMode ? "" : "sticky top-[-4rem] md:top-[-5rem] md:py-8"}`}>
         <div className="text-center mb-10 sm:mb-16 md:mb-8">
           <span className="soft-pill inline-block px-4 py-1.5 rounded-full text-xs tracking-wider mb-4">
             MY JOURNEY
@@ -83,9 +83,9 @@ export default function Journey() {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-[1fr_auto] gap-5 sm:gap-8 items-start">
+        <div className={`grid items-start gap-5 sm:gap-8 ${isListMode ? "" : "md:grid-cols-[1fr_auto]"}`}>
           {}
-          <div className="relative h-[520px] sm:h-[540px] md:h-[500px]">
+          <div className={isListMode ? "" : "relative h-[520px] sm:h-[540px] md:h-[500px]"}>
             {chapters.map((chapter, i) => {
               const Icon = chapter.icon;
               const offset = i - activeIndex;
@@ -94,8 +94,8 @@ export default function Journey() {
               return (
                 <div
                   key={i}
-                  className="absolute inset-0 bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-10 border border-border shadow-lg transition-all duration-500"
-                  style={{
+                  className={`rounded-2xl border border-border bg-white p-5 shadow-lg sm:rounded-3xl sm:p-8 md:p-10 ${isListMode ? "mb-5 last:mb-0" : "absolute inset-0 transition-all duration-500 motion-reduce:transition-none"}`}
+                  style={isListMode ? undefined : {
                     transform: `translateY(${offset * 20}px) scale(${1 - Math.abs(offset) * 0.03})`,
                     zIndex: chapters.length - Math.abs(offset),
                     opacity: isActive ? 1 : 0.5,
@@ -145,7 +145,7 @@ export default function Journey() {
           </div>
 
           {}
-          <div className="sticky top-32 pt-4 md:pt-0 text-center md:text-right">
+          <div className={isListMode ? "hidden" : "sticky top-32 pt-4 text-center md:pt-0 md:text-right"}>
             <p className="text-3xl font-extrabold">
               {String(activeIndex + 1).padStart(2, "0")}{" "}
               <span className="text-muted">/ 07</span>

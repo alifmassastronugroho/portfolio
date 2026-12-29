@@ -4,11 +4,24 @@ import { useEffect, useRef, useState } from "react";
 
 export function useJourneyCarousel(totalCards: number) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isListMode, setIsListMode] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const touchStartY = useRef<number | null>(null);
   const isMoving = useRef(false);
 
   useEffect(() => {
+    const updateLayoutMode = () => {
+      setIsListMode(window.innerHeight >= 1200);
+    };
+
+    updateLayoutMode();
+    window.addEventListener("resize", updateLayoutMode);
+    return () => window.removeEventListener("resize", updateLayoutMode);
+  }, []);
+
+  useEffect(() => {
+    if (isListMode) return;
+
     const section = sectionRef.current;
     if (!section) return;
 
@@ -50,8 +63,10 @@ export function useJourneyCarousel(totalCards: number) {
       const viewportHeight = window.innerHeight;
 
       const scrolled = -rect.top;
-      const scrollableHeight = sectionHeight - viewportHeight;
-      const progress = Math.max(0, Math.min(1, scrolled / scrollableHeight));
+      const scrollableHeight = Math.max(sectionHeight - viewportHeight, 0);
+      const progress = scrollableHeight === 0
+        ? 0
+        : Math.max(0, Math.min(1, scrolled / scrollableHeight));
 
       const newIndex = Math.min(
         Math.floor(progress * totalCards),
@@ -128,7 +143,7 @@ export function useJourneyCarousel(totalCards: number) {
       section.removeEventListener("touchend", handleTouchEnd);
       section.removeEventListener("touchcancel", handleTouchCancel);
     };
-  }, [totalCards]);
+  }, [isListMode, totalCards]);
 
-  return { activeIndex, sectionRef };
+  return { activeIndex, isListMode, sectionRef };
 }
