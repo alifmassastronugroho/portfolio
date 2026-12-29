@@ -36,6 +36,9 @@ export default function Experience() {
     <section ref={ref} className="py-24 px-6">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16">
+          <span className="soft-pill inline-block px-4 py-1.5 rounded-full text-xs tracking-wider mb-4">
+            MY EXPERIENCE
+          </span>
           <h2 className="text-3xl sm:text-4xl md:text-4xl leading-tight font-extrabold mb-4">WORK EXPERIENCE</h2>
           <p className="text-muted max-w-2xl mx-auto">
             Pengalaman langsung melalui proyek pribadi, pengembangan freelance, magang, dan latihan kreatif yang berkelanjutan.
@@ -46,7 +49,7 @@ export default function Experience() {
           {experiences.map((exp, i) => (
             <div
               key={i}
-              className="stagger-item bg-white rounded-2xl p-8 border border-border hover:shadow-lg transition-all"
+              className="stagger-item flex h-full flex-col rounded-2xl border border-border bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-accent/30 hover:shadow-lg sm:p-8"
             >
               <div className="flex justify-between items-start mb-6">
                 <span className="text-xs font-mono text-muted tracking-wider">{exp.period}</span>
@@ -70,7 +73,7 @@ export default function Experience() {
                 </ul>
               </div>
 
-              <div className="pt-4 border-t border-border">
+              <div className="mt-auto border-t border-border pt-4">
                 <p className="text-[10px] tracking-[2px] text-muted mb-2">TECHNOLOGIES:</p>
                 <div className="flex flex-wrap gap-2">
                   {exp.tech.map((t) => (
