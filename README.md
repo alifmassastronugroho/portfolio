@@ -22,7 +22,7 @@ Situs portofolio pribadi satu halaman yang dibangun dengan Next.js App Router. B
 - Scroll reveal dan animasi bertahap pada kartu
 - Grid 23 skill dengan bar progres per kategori
 - Carousel pada bagian Journey
-- Formulir kontak dengan state React
+- Formulir kontak yang mengirim email lewat API route `src/app/api/contact/route.ts` (Resend), dengan validasi sisi server, honeypot anti-spam, serta pesan sukses/gagal inline tanpa alert browser
 - Tema warna terpusat lewat blok `@theme` di `globals.css`
 
 ## Struktur folder
@@ -34,6 +34,9 @@ portfolio/
 │   └── *.svg
 ├── src/
 │   ├── app/
+│   │   ├── api/
+│   │   │   └── contact/
+│   │   │       └── route.ts
 │   │   ├── globals.css
 │   │   ├── layout.tsx
 │   │   └── page.tsx
@@ -87,6 +90,36 @@ npm run dev
 ```
 
 4. Buka http://localhost:3000
+
+## Konfigurasi email formulir kontak
+
+Formulir di section Contact mengirim data ke `POST /api/contact`, lalu API route memvalidasi input dan meneruskan pesan ke inbox melalui [Resend](https://resend.com). Tanpa konfigurasi, API mengembalikan `500 EMAIL_NOT_CONFIGURED` dan formulir menampilkan pesan gagal.
+
+1. Buat akun Resend dan API key di <https://resend.com/api-keys>.
+2. Salin `.env.example` menjadi `.env.local`, lalu isi:
+
+   ```bash
+   RESEND_API_KEY=re_...
+   RESEND_FROM_EMAIL=Portfolio <onboarding@resend.dev>
+   CONTACT_EMAIL=alifmassastronugroho@gmail.com
+   ```
+
+   - `CONTACT_EMAIL` adalah inbox tujuan semua pesan formulir.
+   - `RESEND_FROM_EMAIL` harus alamat yang terverifikasi di Resend. Tanpa domain sendiri, `onboarding@resend.dev` hanya bisa mengirim ke email pemilik akun Resend (cocok untuk uji coba). Untuk produksi, verifikasi domain Anda di dashboard Resend dan gunakan alamat seperti `Portfolio <hello@domainanda.com>`.
+   - Jangan pernah memakai prefix `NEXT_PUBLIC_` untuk `RESEND_API_KEY`; key hanya dibaca di server.
+3. Jalankan `npm run dev` dan kirim pesan uji dari section Contact. Pesan muncul di inbox `CONTACT_EMAIL` dan formulir menampilkan konfirmasi sukses.
+
+### Deploy ke Vercel
+
+Set variabel yang sama di **Vercel → Project → Settings → Environment Variables** (`RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `CONTACT_EMAIL`), lalu **redeploy** agar variabel terbaca. Cek cepat tanpa UI:
+
+```bash
+curl -X POST https://domain-anda/api/contact \
+  -H "Content-Type: application/json" \
+  -d '{"firstName":"Test","lastName":"","email":"anda@example.com","message":"Pesan uji"}'
+```
+
+Respons `200` berarti email diteruskan ke Resend; `400` berarti validasi menolak; `500 EMAIL_NOT_CONFIGURED` berarti environment variable belum terbaca (redeploy setelah menyimpan).
 
 ## Script
 

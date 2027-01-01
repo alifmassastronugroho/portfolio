@@ -7,12 +7,15 @@ import { useState } from "react";
 
 export default function Contact() {
   const ref = useScrollReveal<HTMLElement>();
-  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", message: "" });
+  const emptyForm = { firstName: "", lastName: "", email: "", message: "", company: "" };
+  const [form, setForm] = useState(emptyForm);
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const [errorCode, setErrorCode] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus("sending");
+    setErrorCode(null);
 
     try {
       const response = await fetch("/api/contact", {
@@ -21,16 +24,38 @@ export default function Contact() {
         body: JSON.stringify(form),
       });
 
+      const data = (await response.json().catch(() => null)) as
+        | { code?: string; error?: string; message?: string }
+        | null;
+
       if (!response.ok) {
-        throw new Error("Contact request failed");
+        const error = new Error(data?.error ?? "Contact request failed") as Error & {
+          code?: string;
+        };
+        error.code = data?.code;
+        throw error;
       }
 
       setStatus("success");
-      setForm({ firstName: "", lastName: "", email: "", message: "" });
-    } catch {
+      setForm(emptyForm);
+    } catch (error) {
+      setErrorCode(
+        error instanceof Error && "code" in error
+          ? ((error as { code?: string }).code ?? null)
+          : null,
+      );
       setStatus("error");
     }
   };
+
+  const errorMessage =
+    errorCode === "EMAIL_NOT_CONFIGURED"
+      ? "Layanan email belum terkonfigurasi. Silakan hubungi saya langsung via email di alifmassastronugroho@gmail.com."
+      : errorCode === "VALIDATION_ERROR" || errorCode === "INVALID_BODY"
+        ? "Data belum valid. Periksa kembali nama, alamat email, dan pesan Anda."
+        : errorCode === "EMAIL_SEND_FAILED"
+          ? "Pesan gagal terkirim dari layanan email. Silakan coba lagi beberapa saat atau email langsung ke alifmassastronugroho@gmail.com."
+          : "Pesan belum terkirim. Silakan coba lagi.";
 
   return (
     <section id="contact" ref={ref} className="py-24 px-6 bg-white">
@@ -97,13 +122,27 @@ export default function Contact() {
               aria-live="polite"
               className={`mb-6 text-sm ${status === "success" ? "text-green-700" : status === "error" ? "text-red-700" : "text-muted"}`}
             >
-              {status === "sending" && "Sending your message..."}
+              {status === "sending" && "Mengirim pesan..."}
               {status === "success" && "Pesan berhasil terkirim. Terima kasih sudah menghubungi saya."}
-              {status === "error" && "Pesan belum terkirim. Silakan coba lagi."}
+              {status === "error" && errorMessage}
             </p>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Honeypot anti-spam: disembunyikan dari pengguna asli, wajib tetap kosong. */}
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="contact-company">Company</label>
+              <input
+                id="contact-company"
+                type="text"
+                name="company"
+                tabIndex={-1}
+                autoComplete="off"
+                value={form.company}
+                onChange={(e) => setForm({ ...form, company: e.target.value })}
+              />
+            </div>
+
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="text-xs font-semibold mb-2 block">First name</label>
